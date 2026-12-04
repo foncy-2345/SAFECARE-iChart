@@ -169,6 +169,11 @@ main{padding:0 14px}.section-head{display:flex;justify-content:space-between;ali
  <div class="panel" id="buildingSummary"></div>
  <div class="section-head"><h2>ผู้ป่วยที่ต้องติดตาม</h2><button class="btn light" onclick="showPage('patients')">ดูทั้งหมด</button></div>
  <div id="priorityPatients"></div>
+<!-- แพทย์ที่เข้าเวรวันนี้ -->
+<section class="detail-card" id="doctorDutySection">
+  <h3>👨‍⚕️ แพทย์ที่เข้าเวรวันนี้</h3>
+  <div id="doctorDutyList"></div>
+</section>
 </section>
 
 <section id="patients" class="page">
@@ -267,6 +272,106 @@ for(let i=0;i<150;i++){
  const risk=(i%9===0||i===7||i===28)?'สูง':(i%4===0?'ปานกลาง':'ต่ำ');
  patients.push({id:i+1,hn:'HN'+String(1001+i),name:first[i%first.length]+' '+last[(i*3)%last.length],building:b.id,buildingName:b.name,dept,gender,age,bed:b.id+'-'+String(local+1).padStart(2,'0'),risk,diagnosis:['เฝ้าระวังอาการ','ติดตามหลังการรักษา','รับไว้รักษาในโรงพยาบาล','ประเมินอาการต่อเนื่อง'][i%4]});
 }
+// รายชื่อแพทย์ที่เข้าเวรวันนี้ (ข้อมูลตัวอย่าง)
+const doctors = [
+  {
+    id: "D001",
+    name: "นพ.กิตติพงษ์ ใจดี",
+    dept: "อายุรกรรม",
+    building: "อาคารอายุรกรรม A",
+    shift: "08:00 - 16:00 น."
+  },
+  {
+    id: "D002",
+    name: "พญ.ณัฐชา สุขใจ",
+    dept: "อายุรกรรม",
+    building: "อาคารอายุรกรรม A",
+    shift: "16:00 - 00:00 น."
+  },
+  {
+    id: "D003",
+    name: "นพ.ธนกร วัฒนชัย",
+    dept: "ศัลยกรรม",
+    building: "อาคารศัลยกรรม B",
+    shift: "08:00 - 16:00 น."
+  },
+  {
+    id: "D004",
+    name: "พญ.ปวีณา แสงทอง",
+    dept: "ศัลยกรรม",
+    building: "อาคารศัลยกรรม B",
+    shift: "16:00 - 00:00 น."
+  },
+  {
+    id: "D005",
+    name: "พญ.วรัญญา ใจดี",
+    dept: "กุมารเวชกรรม",
+    building: "อาคารแม่และเด็ก C",
+    shift: "08:00 - 16:00 น."
+  },
+  {
+    id: "D006",
+    name: "นพ.ภาคิน รุ่งเรือง",
+    dept: "สูตินรีเวชกรรม",
+    building: "อาคารแม่และเด็ก C",
+    shift: "08:00 - 16:00 น."
+  }
+];
+
+// แพทย์ประจำตัวผู้ป่วยแต่ละราย
+patients.forEach((p, index) => {
+  let availableDoctors = doctors.filter(d =>
+    p.buildingName === d.building
+  );
+
+  if (availableDoctors.length === 0) {
+    availableDoctors = doctors;
+  }
+
+  p.doctor = availableDoctors[index % availableDoctors.length];
+});
+function renderDoctorDuty() {
+  const container = document.getElementById("doctorDutyList");
+
+  if (!container) return;
+
+  const today = new Date().toLocaleDateString("th-TH", {
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  });
+
+  container.innerHTML = `
+    <div style="
+      background:#eaf3ff;
+      padding:15px;
+      border-radius:12px;
+      margin-bottom:15px;
+    ">
+      <h3>📅 วันที่ ${today}</h3>
+      <h2 style="color:#2563eb">
+        ${doctors.length} คน
+      </h2>
+      <p>แพทย์ในตารางเวรวันนี้</p>
+    </div>
+
+    ${doctors.map(doctor => `
+      <div class="detail-item" style="margin:10px 0">
+        <b>👨‍⚕️ ${doctor.name}</b>
+        <p>แผนก: ${doctor.dept}</p>
+        <p>สถานที่: ${doctor.building}</p>
+        <p>เวลาเข้าเวร: ${doctor.shift}</p>
+        <span style="color:green">
+          ● ตารางเวรวันนี้ (ข้อมูลตัวอย่าง)
+        </span>
+      </div>
+    `).join("")}
+  `;
+}
+
+renderDoctorDuty();
+
+renderDoctorDuty();
 let activeBuilding='ALL',records=[];
 
 // ข้อมูลอุณหภูมิตัวอย่างสำหรับผู้ป่วยแต่ละราย
@@ -355,6 +460,32 @@ function openPatient(id){
      </div>
    </div>
 
+<div class="detail-card" style="margin-top:15px">
+  <h3>👨‍⚕️ แพทย์ประจำตัวผู้ป่วย</h3>
+
+  <div class="detail-item">
+    <h4>${p.doctor ? p.doctor.name : 'ยังไม่มีแพทย์ประจำตัว'}</h4>
+
+    <p>
+      แผนก:
+      ${p.doctor ? p.doctor.dept : '-'}
+    </p>
+
+    <p>
+      สถานที่:
+      ${p.doctor ? p.doctor.building : '-'}
+    </p>
+
+    <div style="background:#eaf3ff;padding:12px;border-radius:10px;margin-top:10px">
+      <b>หน้าที่รับผิดชอบ</b>
+      <p>
+        แพทย์ท่านนี้เป็นผู้รับผิดชอบดูแลผู้ป่วยรายนี้
+        ติดตามอาการ ประเมินผลการรักษา
+        และวางแผนการรักษาร่วมกับทีมพยาบาล
+      </p>
+    </div>
+  </div>
+</div>
    <div class="detail-card">
      <div class="detail-title">🌡️ กราฟติดตามอุณหภูมิ</div>
 
