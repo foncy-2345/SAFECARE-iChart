@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eaf4ff">
+<title>SAFECARE × iChart</title>
+<style>
+:root{--blue:#1769d2;--navy:#123d78;--pale:#eaf4ff;--ink:#172b4d;--muted:#6b7b91;--line:#e3ebf5;--red:#df4053;--green:#159b69;--orange:#ef922e;--shadow:0 8px 24px rgba(28,76,135,.10)}
+*{box-sizing:border-box}body{margin:0;background:#f4f8fd;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif;padding-bottom:86px}
+button,input,select{font:inherit}button{cursor:pointer}.app{max-width:760px;margin:auto;min-height:100vh;background:#f7faff}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:13px 17px;background:#fff;position:sticky;top:0;z-index:10;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px}.brandmark{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#2c82ec,#104b9e);display:grid;place-items:center;color:white;font-size:24px;box-shadow:0 5px 12px #1769d233}.brand b{display:block;font-size:17px;color:var(--navy)}.brand small{color:var(--muted);font-size:11px}.top-actions{display:flex;gap:8px}.iconbtn{border:0;background:#eff6ff;color:var(--blue);border-radius:12px;width:40px;height:40px;font-size:19px;position:relative}.badge{position:absolute;right:-3px;top:-4px;background:var(--red);color:white;border-radius:20px;font-size:10px;padding:2px 6px}
+.hero{margin:13px 14px 0;border-radius:22px;overflow:hidden;position:relative;min-height:205px;background:#dcecff;box-shadow:var(--shadow)}
+.hero img{width:100%;height:205px;object-fit:cover;display:block;filter:brightness(.78)}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,43,91,.76),rgba(7,43,91,.08))}
+.hero-copy{position:absolute;z-index:1;left:18px;right:18px;top:22px;color:white}.hero-copy .eyebrow{font-size:11px;letter-spacing:1px;opacity:.9}.hero-copy h1{font-size:27px;line-height:1.15;margin:8px 0 5px}.hero-copy p{font-size:13px;margin:0;max-width:260px;line-height:1.5}.hero-chip{display:inline-block;margin-top:12px;padding:6px 10px;background:#ffffff26;border:1px solid #ffffff70;border-radius:20px;font-size:11px}
+main{padding:0 14px}.section-head{display:flex;justify-content:space-between;align-items:center;margin:20px 2px 10px}.section-head h2{font-size:17px;margin:0}.muted{color:var(--muted);font-size:12px}
+.datebar{display:flex;justify-content:space-between;align-items:center;margin:14px 2px 10px;font-size:13px;font-weight:700}.datebar span:first-child{color:var(--blue)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px}.stat{background:white;border-radius:17px;padding:13px;box-shadow:var(--shadow);display:flex;gap:10px;align-items:center;min-height:83px}.stat .ico{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:#e8f2ff}.stat.red .ico{background:#ffebee}.stat.green .ico{background:#e5f7ef}.stat.orange .ico{background:#fff2e4}.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{font-size:22px;line-height:1.2}.stat.red strong{color:var(--red)}.stat.green strong{color:var(--green)}.stat.orange strong{color:var(--orange)}
+.quickgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.quick{border:1px solid var(--line);background:white;border-radius:16px;min-height:93px;padding:12px 5px;box-shadow:var(--shadow);color:var(--navy);font-weight:700;font-size:12px}.quick span{display:block;font-size:26px;margin-bottom:6px;color:var(--blue)}
+.panel{background:white;border:1px solid var(--line);border-radius:17px;padding:14px;margin-top:12px;box-shadow:var(--shadow)}.building-row{display:flex;gap:8px;overflow:auto;padding:2px 0 8px}.pill{white-space:nowrap;border:1px solid #d9e6f6;background:#f5f9ff;color:#526780;border-radius:20px;padding:8px 12px;font-size:12px}.pill.active{background:var(--blue);border-color:var(--blue);color:white}
+.dept-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dept{border:1px solid var(--line);border-radius:13px;padding:11px;background:#fbfdff;text-align:left}.dept b{font-size:13px}.dept small{display:block;color:var(--muted);margin-top:4px}.dept .count{float:right;color:var(--blue);font-weight:800}
+.toolbar{display:flex;gap:8px;margin:10px 0}.toolbar input,.toolbar select,.field{min-width:0;width:100%;border:1px solid #d8e3f0;background:white;border-radius:11px;padding:11px;color:var(--ink);outline:none}.toolbar input:focus,.field:focus{border-color:var(--blue)}
+.patient{border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0;background:white;display:flex;justify-content:space-between;gap:8px;align-items:center}.patient-main{min-width:0}.patient-title{font-weight:800;font-size:13px}.patient-meta{color:var(--muted);font-size:11px;margin-top:4px;line-height:1.5}.patient-right{text-align:right;flex-shrink:0}.bed{font-size:11px;color:var(--blue);font-weight:800}.risk{display:inline-block;border-radius:20px;padding:4px 7px;font-size:10px;margin-top:5px;background:#e7f7ef;color:#16845c}.risk.high{background:#ffebee;color:#c52e43}.risk.mid{background:#fff3e5;color:#b86b14}
+.btn{border:0;border-radius:11px;padding:10px 13px;background:var(--blue);color:white;font-weight:700;font-size:12px}.btn.light{background:#edf5ff;color:var(--blue)}.btn.red{background:#fff0f1;color:var(--red)}.btn.green{background:#e7f8f0;color:var(--green)}
+.bottomnav{position:fixed;z-index:20;bottom:0;left:50%;transform:translateX(-50%);width:min(760px,100%);background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 5px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -5px 18px #163c6c0c}.navitem{border:0;background:none;color:#8291a6;font-size:10px;padding:3px}.navitem span{display:block;font-size:21px;margin-bottom:3px}.navitem.active{color:var(--blue);font-weight:800}
+.page{display:none}.page.active{display:block}
+.alert{display:flex;gap:10px;padding:11px;border-radius:13px;background:#fff6f6;border:1px solid #ffe0e3;margin:8px 0}.alert .aico{font-size:21px}.alert b{font-size:12px}.alert small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.modalback{position:fixed;inset:0;background:#0d234c77;z-index:40;display:none;align-items:flex-end;justify-content:center}.modalback.show{display:flex}.modal{background:white;width:min(760px,100%);max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(22px + env(safe-area-inset-bottom))}.modalhead{display:flex;justify-content:space-between;align-items:center}.modalhead h3{margin:0;font-size:18px}.close{border:0;background:#eef3f9;border-radius:50%;width:34px;height:34px;font-size:20px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.formrow{margin:10px 0}.formrow label{display:block;font-size:11px;color:var(--muted);margin-bottom:5px}.formrow.full{grid-column:1/-1}.recordlist{background:#f6f9fd;border-radius:12px;padding:11px;margin-top:8px;font-size:12px}
+.empty{text-align:center;padding:25px;color:var(--muted);font-size:13px}
+@media(min-width:600px){.hero{min-height:250px}.hero img{height:250px}.hero-copy{top:35px;left:28px}.hero-copy h1{font-size:34px}.stats{grid-template-columns:repeat(4,1fr)}.stat{display:block}.stat .ico{margin-bottom:8px}.quickgrid{grid-template-columns:repeat(6,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+ <div class="brand"><div class="brandmark">✚</div><div><b>SAFECARE × iChart</b><small>ระบบดูแลผู้ป่วยและป้องกันการติดเชื้อ</small></div></div>
+ <div class="top-actions"><button class="iconbtn" onclick="showPage('alerts')" aria-label="แจ้งเตือน">♧<i class="badge">3</i></button><button class="iconbtn" onclick="showPage('settings')">⚙</button></div>
+</header>
+
+<section class="hero">
+ <img src="https://images.unsplash.com/photo-1586773860418-d37222d8fce3?auto=format&fit=crop&w=1200&q=85" alt="ภาพโรงพยาบาล" onerror="this.src='https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1200&q=80'">
+ <div class="hero-copy"><div class="eyebrow">SMART HOSPITAL • PATIENT SAFETY</div><h1>SAFECARE<br>× iChart</h1><p>ดูแลผู้ป่วย ป้องกันการติดเชื้อ<br>และติดตามการรักษาอย่างปลอดภัย</p><span class="hero-chip">● ระบบสาธิตข้อมูลจำลอง</span></div>
+</section>
+
+<main>
+<section id="home" class="page active">
+ <div class="datebar"><span>▦ ภาพรวมโรงพยาบาลวันนี้</span><span id="today"></span></div>
+ <div class="stats">
+  <div class="stat"><div class="ico">🛏️</div><div><small>ผู้ป่วยทั้งหมด</small><strong id="totalStat">150</strong> <small>ราย</small></div></div>
+  <div class="stat red"><div class="ico">⚠️</div><div><small>ผู้ป่วยเสี่ยงติดเชื้อ</small><strong>18</strong> <small>ราย</small></div></div>
+  <div class="stat green"><div class="ico">✓</div><div><small>ปฏิบัติตามแนวทาง</small><strong>92%</strong></div></div>
+  <div class="stat orange"><div class="ico">◷</div><div><small>งานค้าง</small><strong>27</strong> <small>รายการ</small></div></div>
+ </div>
+ <div class="section-head"><h2>เมนูบริการหลัก</h2><span class="muted">เลือกเพื่อใช้งาน</span></div>
+ <div class="quickgrid">
+  <button class="quick" onclick="showPage('patients')"><span>🛏️</span>รายชื่อผู้ป่วย</button>
+  <button class="quick" onclick="showPage('alerts')"><span>⚠️</span>ความเสี่ยงติดเชื้อ</button>
+  <button class="quick" onclick="showPage('checklist')"><span>▤</span>Infection Checklist</button>
+  <button class="quick" onclick="showPage('nursing')"><span>👩‍⚕️</span>ภาระงานพยาบาล</button>
+  <button class="quick" onclick="showPage('records')"><span>💊</span>บันทึกยาและการรักษา</button>
+  <button class="quick" onclick="showPage('reports')"><span>▥</span>รายงาน</button>
+ </div>
+ <div class="section-head"><h2>จำนวนผู้ป่วยแยกตามอาคาร</h2><span class="muted">3 อาคาร • 150 เตียง</span></div>
+ <div class="panel" id="buildingSummary"></div>
+ <div class="section-head"><h2>ผู้ป่วยที่ต้องติดตาม</h2><button class="btn light" onclick="showPage('patients')">ดูทั้งหมด</button></div>
+ <div id="priorityPatients"></div>
+</section>
+
+<section id="patients" class="page">
+ <div class="section-head"><h2>รายชื่อผู้ป่วยและเตียง</h2><span class="muted">ข้อมูลจำลอง 150 ราย</span></div>
+ <div class="building-row" id="buildingFilters"></div>
+ <div class="toolbar"><input id="search" placeholder="ค้นหาชื่อ / HN / เตียง..." oninput="renderPatients()"><select id="deptFilter" onchange="renderPatients()"><option value="">ทุกแผนก</option></select></div>
+ <div class="toolbar"><select id="genderFilter" onchange="renderPatients()"><option value="">ทุกเพศ/กลุ่ม</option><option>ชาย</option><option>หญิง</option><option>เด็กชาย</option><option>เด็กหญิง</option><option>หญิงตั้งครรภ์</option></select><select id="riskFilter" onchange="renderPatients()"><option value="">ทุกระดับความเสี่ยง</option><option value="สูง">เสี่ยงสูง</option><option value="ปานกลาง">ปานกลาง</option><option value="ต่ำ">ต่ำ</option></select></div>
+ <div class="muted" id="patientCount"></div><div id="patientList"></div>
+</section>
+
+<section id="alerts" class="page">
+ <div class="section-head"><h2>แจ้งเตือนและความเสี่ยงติดเชื้อ</h2><span class="risk high">3 แจ้งเตือนใหม่</span></div>
+ <div class="alert"><div class="aico">🔴</div><div><b>เฝ้าระวังอุณหภูมิสูง</b><small>ผู้ป่วย HN 1008 • อาคารอายุรกรรม • เตียง A-08 • กรุณาประเมินซ้ำ</small></div></div>
+ <div class="alert"><div class="aico">🟠</div><div><b>ถึงเวลาประเมินแผล/อุปกรณ์คาสาย</b><small>ผู้ป่วย HN 1042 • อาคารศัลยกรรม • เตียง B-12</small></div></div>
+ <div class="alert"><div class="aico">🟡</div><div><b>รายการให้ยาค้างบันทึก</b><small>มีรายการรอยืนยัน 27 รายการในระบบสาธิต</small></div></div>
+ <div class="section-head"><h2>ผู้ป่วยเสี่ยงสูง</h2></div><div id="highRiskList"></div>
+</section>
+
+<section id="checklist" class="page">
+ <div class="section-head"><h2>Infection Checklist</h2><span class="muted">แบบประเมินตัวอย่าง</span></div>
+ <div class="panel"><b>แบบประเมินการป้องกันการติดเชื้อ</b><p class="muted">เลือกผู้ป่วยและทำเครื่องหมายเมื่อดำเนินการแล้ว</p>
+ <div class="formrow"><label>ผู้ป่วย</label><select class="field" id="checkPatient"></select></div>
+ <div id="checkItems"></div><button class="btn" onclick="saveChecklist()">บันทึก Checklist</button><div id="checkMsg" class="muted"></div></div>
+</section>
+
+<section id="nursing" class="page">
+ <div class="section-head"><h2>ภาระงานพยาบาล</h2><span class="muted">ภาพรวมตามอาคาร</span></div>
+ <div class="panel" id="nurseSummary"></div>
+ <div class="section-head"><h2>รายการงานที่ต้องติดตาม</h2></div>
+ <div class="alert"><div class="aico">💉</div><div><b>ให้ยาตามเวลา</b><small>มี 12 รายการที่ต้องตรวจสอบในรอบถัดไป</small></div></div>
+ <div class="alert"><div class="aico">🌡️</div><div><b>วัดสัญญาณชีพ</b><small>มี 8 รายการรอการบันทึก</small></div></div>
+ <div class="alert"><div class="aico">🧴</div><div><b>ติดตามสารน้ำและยาปฏิชีวนะ</b><small>มี 7 รายการรอยืนยัน</small></div></div>
+</section>
+
+<section id="records" class="page">
+ <div class="section-head"><h2>บันทึกยาและการรักษา</h2><span class="muted">ตัวอย่างการบันทึก</span></div>
+ <div class="panel">
+  <div class="formrow"><label>เลือกผู้ป่วย</label><select class="field" id="recordPatient"></select></div>
+  <div class="formgrid">
+   <div class="formrow"><label>ประเภทการบันทึก</label><select class="field" id="recordType"><option>วัดอุณหภูมิ (ปรอท)</option><option>ฉีดยา</option><option>ยาปฏิชีวนะ</option><option>ให้น้ำเกลือ</option><option>บันทึกอาการ</option></select></div>
+   <div class="formrow"><label>เวลา</label><input class="field" id="recordTime" type="time"></div>
+   <div class="formrow"><label>ค่า/จำนวน (เช่น 38.2 °C หรือ 1 ถุง)</label><input class="field" id="recordValue" placeholder="ระบุค่า หรือจำนวน"></div>
+   <div class="formrow"><label>ผู้บันทึก</label><input class="field" id="recordBy" placeholder="ชื่อผู้บันทึก"></div>
+   <div class="formrow full"><label>รายละเอียดเพิ่มเติม</label><input class="field" id="recordNote" placeholder="ชื่อยา ขนาดยา ตำแหน่งฉีด หรือหมายเหตุ"></div>
+  </div>
+  <button class="btn" onclick="saveRecord()">＋ บันทึกข้อมูล</button>
+ </div>
+ <div class="section-head"><h2>ประวัติการบันทึกล่าสุด</h2></div><div id="recordHistory"></div>
+</section>
+
+<section id="reports" class="page">
+ <div class="section-head"><h2>รายงานภาพรวม</h2><span class="muted">ข้อมูลจำลอง</span></div>
+ <div class="stats">
+  <div class="stat"><div class="ico">🏥</div><div><small>อาคาร</small><strong>3</strong></div></div>
+  <div class="stat"><div class="ico">🛏️</div><div><small>เตียงที่จัดไว้</small><strong>150</strong></div></div>
+  <div class="stat red"><div class="ico">⚠️</div><div><small>เสี่ยงสูง</small><strong>18</strong></div></div>
+  <div class="stat green"><div class="ico">✓</div><div><small>Checklist</small><strong>92%</strong></div></div>
+ </div>
+ <div class="panel"><b>ผู้ป่วยแยกตามแผนก</b><div id="deptReport"></div></div>
+ <div class="panel"><b>ผู้ป่วยแยกตามเพศ/กลุ่ม</b><div id="genderReport"></div></div>
+ <button class="btn light" onclick="window.print()">พิมพ์ / บันทึกรายงาน PDF</button>
+</section>
+
+<section id="settings" class="page">
+ <div class="section-head"><h2>ตั้งค่าระบบ</h2></div>
+ <div class="panel"><b>SAFECARE × iChart</b><p class="muted">ระบบต้นแบบสำหรับสาธิตการจัดการข้อมูลผู้ป่วย การเฝ้าระวังการติดเชื้อ และการบันทึกการรักษา</p><p class="muted">เวอร์ชัน Demo 1.0 • รองรับโทรศัพท์และแท็บเล็ต</p><button class="btn light" onclick="alert('ระบบนี้ใช้ข้อมูลจำลองเท่านั้น ไม่เชื่อมต่อเวชระเบียนจริง')">เกี่ยวกับระบบ</button></div>
+ <div class="panel"><b>ข้อควรทราบ</b><p class="muted">ผู้ป่วยทั้ง 150 ราย ชื่อ HN เตียง และประวัติทั้งหมดเป็นข้อมูลสมมติ ใช้เพื่อทดลองหน้าจอเท่านั้น ห้ามใช้แทนระบบเวชระเบียนหรือการตัดสินใจรักษาจริง</p></div>
+</section>
+</main>
+<nav class="bottomnav">
+ <button class="navitem active" data-page="home" onclick="showPage('home')"><span>⌂</span>หน้าหลัก</button>
+ <button class="navitem" data-page="patients" onclick="showPage('patients')"><span>🛏</span>ผู้ป่วย</button>
+ <button class="navitem" data-page="alerts" onclick="showPage('alerts')"><span>♧</span>แจ้งเตือน</button>
+ <button class="navitem" data-page="reports" onclick="showPage('reports')"><span>▤</span>รายงาน</button>
+ <button class="navitem" data-page="settings" onclick="showPage('settings')"><span>⚙</span>ตั้งค่า</button>
+</nav>
+</div>
+
+<div class="modalback" id="patientModal" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modalhead"><h3 id="modalTitle">ข้อมูลผู้ป่วย</h3><button class="close" onclick="closeModal()">×</button></div><div id="modalBody"></div></div></div>
+
+<script>
+const buildings=[
+ {id:'A',name:'อาคารอายุรกรรม',short:'อาคาร A',depts:['อายุรกรรม','หัวใจและหลอดเลือด','ระบบประสาท','ICU อายุรกรรม']},
+ {id:'B',name:'อาคารศัลยกรรม',short:'อาคาร B',depts:['ศัลยกรรมทั่วไป','กระดูกและข้อ','ศัลยกรรมระบบประสาท','ICU ศัลยกรรม']},
+ {id:'C',name:'อาคารแม่และเด็ก',short:'อาคาร C',depts:['กุมารเวชกรรม','ห้องคลอด','สูตินรีเวชกรรม','ทารกแรกเกิด']}
+];
+const first=['กิตติ','ธนา','ณัฐ','ปกรณ์','ภาคิน','ธีรภัทร','ศุภกร','อนันต์','วรพล','ปวีณ์','อรทัย','พิมพ์ชนก','กมลวรรณ','ณิชา','สุชาดา','ศิริพร','ชลธิชา','ปาริชาติ','อัญชลี','มณี'];
+const last=['ใจดี','สุขสันต์','แสงทอง','บุญมี','วงศ์ดี','พูนทรัพย์','รักษ์ไทย','ศรีสุข','มั่นคง','มีชัย','ตั้งใจ','แก้วกาญจน์'];
+const patients=[];
+for(let i=0;i<150;i++){
+ const b=buildings[Math.floor(i/50)], local=i%50, dept=b.depts[Math.floor(local/13)%b.depts.length];
+ let gender,age;
+ if(dept==='กุมารเวชกรรม'||dept==='ทารกแรกเกิด'){gender=local%2?'เด็กหญิง':'เด็กชาย';age=local%3===0?'แรกเกิด':`${1+(local%14)} ปี`;}
+ else if(dept==='ห้องคลอด'||dept==='สูตินรีเวชกรรม'){gender='หญิงตั้งครรภ์';age=`${20+(local%17)} ปี`;}
+ else {gender=local%2?'หญิง':'ชาย';age=`${25+(i%58)} ปี`;}
+ const risk=(i%9===0||i===7||i===28)?'สูง':(i%4===0?'ปานกลาง':'ต่ำ');
+ patients.push({id:i+1,hn:'HN'+String(1001+i),name:first[i%first.length]+' '+last[(i*3)%last.length],building:b.id,buildingName:b.name,dept,gender,age,bed:b.id+'-'+String(local+1).padStart(2,'0'),risk,diagnosis:['เฝ้าระวังอาการ','ติดตามหลังการรักษา','รับไว้รักษาในโรงพยาบาล','ประเมินอาการต่อเนื่อง'][i%4]});
+}
+let activeBuilding='ALL',records=[];
+const $=id=>document.getElementById(id);
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.navitem').forEach(n=>n.classList.toggle('active',n.dataset.page===id));if(id==='patients')renderPatients();window.scrollTo({top:0,behavior:'smooth'});}
+function renderBuildings(){
+ $('buildingSummary').innerHTML=buildings.map(b=>`<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:12px"><b>🏥 ${b.name}</b><b style="color:var(--blue)">50 / 50 ราย</b></div><div style="height:8px;background:#edf2f8;border-radius:10px;margin-top:6px"><div style="height:8px;width:100%;background:#3d8be8;border-radius:10px"></div></div></div>`).join('');
+ $('buildingFilters').innerHTML=[{id:'ALL',short:'ทุกอาคาร'},...buildings].map(b=>`<button class="pill ${activeBuilding===b.id?'active':''}" onclick="activeBuilding='${b.id}';renderPatients();renderBuildings()">${b.short||b.name}</button>`).join('');
+}
+function renderPatients(){
+ const q=($('search')?.value||'').toLowerCase(),d=$('deptFilter')?.value||'',g=$('genderFilter')?.value||'',r=$('riskFilter')?.value||'';
+ const list=patients.filter(p=>(activeBuilding==='ALL'||p.building===activeBuilding)&&(!q||(p.name+p.hn+p.bed).toLowerCase().includes(q))&&(!d||p.dept===d)&&(!g||p.gender===g)&&(!r||p.risk===r));
+ $('patientCount').textContent=`พบ ${list.length} ราย จากทั้งหมด 150 ราย`;
+ $('patientList').innerHTML=list.map(p=>patientCard(p)).join('')||'<div class="empty">ไม่พบข้อมูลผู้ป่วย</div>';
+}
+function patientCard(p){return `<div class="patient"><div class="patient-main"><div class="patient-title">${p.name} <span class="muted">(${p.hn})</span></div><div class="patient-meta">${p.dept} • ${p.gender} • ${p.age}<br>${p.buildingName}</div></div><div class="patient-right"><div class="bed">เตียง ${p.bed}</div><span class="risk ${p.risk==='สูง'?'high':p.risk==='ปานกลาง'?'mid':''}">${p.risk==='สูง'?'เสี่ยงสูง':p.risk}</span><br><button class="btn light" style="margin-top:6px;padding:6px 9px" onclick="openPatient(${p.id})">ดูข้อมูล</button></div></div>`}
+function openPatient(id){const p=patients.find(x=>x.id===id);$('modalTitle').textContent=p.name+' • '+p.hn;$('modalBody').innerHTML=`<div class="recordlist"><b>ข้อมูลทั่วไป</b><p>อาคาร: ${p.buildingName}<br>แผนก: ${p.dept}<br>เตียง: ${p.bed}<br>เพศ/กลุ่ม: ${p.gender}<br>อายุ: ${p.age}<br>ระดับความเสี่ยง: ${p.risk}<br>อาการ/การวินิจฉัย: ${p.diagnosis}</p></div><div class="section-head"><b>บันทึกการดูแล</b></div><button class="btn" onclick="closeModal();$('recordPatient').value='${p.id}';showPage('records')">＋ เพิ่มบันทึกยา/การรักษา</button><div class="recordlist">บันทึกปรอท • เวลาให้ยา • ยาปฏิชีวนะ • น้ำเกลือ • อาการ สามารถเพิ่มได้ในเมนูบันทึกยาและการรักษา</div>`;$('patientModal').classList.add('show');}
+function closeModal(){$('patientModal').classList.remove('show')}
+function fillOptions(){
+ const deptSet=[...new Set(patients.map(p=>p.dept))];$('deptFilter').innerHTML='<option value="">ทุกแผนก</option>'+deptSet.map(x=>`<option>${x}</option>`).join('');
+ const opts=patients.map(p=>`<option value="${p.id}">${p.hn} • ${p.name} • ${p.bed}</option>`).join('');$('recordPatient').innerHTML=opts;$('checkPatient').innerHTML=opts;
+ $('checkItems').innerHTML=['ล้างมือก่อนและหลังสัมผัสผู้ป่วย','ประเมินความเสี่ยงการติดเชื้อ','ตรวจสอบความสะอาดของอุปกรณ์','ดูแลแผลและอุปกรณ์คาสาย','ให้คำแนะนำผู้ป่วยและญาติ'].map((x,i)=>`<label style="display:flex;gap:9px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:12px"><input type="checkbox" class="checkitem"> ${x}</label>`).join('');
+}
+function saveChecklist(){const n=document.querySelectorAll('.checkitem:checked').length;$('checkMsg').textContent=`บันทึกแบบประเมินตัวอย่างแล้ว ${n}/5 รายการ`;alert('บันทึก Checklist ตัวอย่างแล้ว');}
+function saveRecord(){const p=patients.find(x=>x.id==$('recordPatient').value);if(!$('recordValue').value.trim()){alert('กรุณากรอกค่า/จำนวนก่อนบันทึก');return;}records.unshift({patient:p,type:$('recordType').value,time:$('recordTime').value||new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}),value:$('recordValue').value,by:$('recordBy').value||'เจ้าหน้าที่',note:$('recordNote').value});$('recordValue').value='';$('recordNote').value='';renderRecords();alert('บันทึกข้อมูลตัวอย่างเรียบร้อย');}
+function renderRecords(){$('recordHistory').innerHTML=records.length?records.map(r=>`<div class="patient"><div class="patient-main"><b class="patient-title">${r.type}: ${r.value}</b><div class="patient-meta">${r.patient.name} • ${r.patient.hn}<br>ผู้บันทึก ${r.by} • ${r.note}</div></div><div class="bed">${r.time}</div></div>`).join(''):'<div class="empty">ยังไม่มีรายการบันทึกในรอบนี้</div>';}
+function renderReports(){
+ const depts=[...new Set(patients.map(p=>p.dept))];$('deptReport').innerHTML=depts.map(d=>{let n=patients.filter(p=>p.dept===d).length;return `<div style="margin:10px 0;font-size:12px"><div style="display:flex;justify-content:space-between"><span>${d}</span><b>${n} ราย</b></div><div style="height:7px;background:#edf2f8;border-radius:8px;margin-top:5px"><div style="height:7px;width:${n/50*100}%;background:#3988e5;border-radius:8px"></div></div></div>`}).join('');
+ const gs=['ชาย','หญิง','เด็กชาย','เด็กหญิง','หญิงตั้งครรภ์'];$('genderReport').innerHTML=gs.map(g=>`<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:12px">${g}<b>${patients.filter(p=>p.gender===g).length} ราย</b></div>`).join('');
+}
+function renderExtras(){
+ $('priorityPatients').innerHTML=patients.filter(p=>p.risk==='สูง').slice(0,3).map(patientCard).join('');
+ $('highRiskList').innerHTML=patients.filter(p=>p.risk==='สูง').slice(0,10).map(patientCard).join('');
+ $('nurseSummary').innerHTML=buildings.map((b,i)=>`<div style="padding:10px 0;border-bottom:1px solid var(--line);font-size:12px"><b>${b.name}</b><span style="float:right;color:var(--blue);font-weight:800">${[18,16,14][i]} รายการดูแล</span><div class="muted" style="margin-top:4px">ทีมพยาบาลประจำอาคาร • ภาระงานจำลอง</div></div>`).join('');
+}
+$('today').textContent=new Date().toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'});
+$('recordTime').value=new Date().toTimeString().slice(0,5);
+renderBuildings();fillOptions();renderPatients();renderExtras();renderReports();renderRecords();
+</script>
+</body>
+</html>
