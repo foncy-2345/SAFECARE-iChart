@@ -409,17 +409,84 @@ function openPatient(id){
    </div>
 
    <div class="detail-card">
-     <div class="detail-title">📋 ข้อมูลการรักษา</div>
-     <p>การวินิจฉัย: ${p.diagnosis}</p>
-     <p>ระดับความเสี่ยง:
-       <b>${p.risk}</b>
-     </p>
 
-     <button class="btn"
-       onclick="closeModal();$('recordPatient').value='${p.id}';showPage('records')">
-       ＋ เพิ่มบันทึกยาและการรักษา
-     </button>
-   </div>
+  <div class="detail-title">🏥 ข้อมูลการรักษา</div>
+
+  <div class="detail-item">
+    <small>การวินิจฉัย</small>
+    <b>${p.diagnosis}</b>
+  </div>
+
+  <div class="detail-item" style="margin-top:8px">
+    <small>ระดับความเสี่ยงติดเชื้อ</small>
+    <b>${p.risk}</b>
+  </div>
+
+  <div class="detail-title" style="margin-top:18px">
+    💊 บันทึกยาและการรักษา
+  </div>
+
+  <label>ประเภทการรักษา</label>
+  <select id="treatmentType" class="field">
+    <option>ฉีดยา</option>
+    <option>ยารับประทาน</option>
+    <option>ยาปฏิชีวนะ</option>
+    <option>ให้น้ำเกลือ</option>
+    <option>ให้สารน้ำทางหลอดเลือด</option>
+    <option>ทำแผล</option>
+    <option>บันทึกอาการ</option>
+    <option>อื่น ๆ</option>
+  </select>
+
+  <label>ชื่อยา / รายละเอียดการรักษา</label>
+  <input id="treatmentName"
+    class="field"
+    placeholder="ระบุชื่อยา หรือการรักษา">
+
+  <label>ขนาดยา / จำนวน</label>
+  <input id="treatmentDose"
+    class="field"
+    placeholder="เช่น 500 mg / 1 ถุง / 1 เข็ม">
+
+  <label>วิธีให้ยา</label>
+  <select id="treatmentRoute" class="field">
+    <option>ฉีดเข้าหลอดเลือด</option>
+    <option>ฉีดเข้ากล้ามเนื้อ</option>
+    <option>รับประทาน</option>
+    <option>ให้น้ำเกลือทางหลอดเลือด</option>
+    <option>อื่น ๆ</option>
+  </select>
+
+  <label>เวลาที่ให้ยา</label>
+  <input id="treatmentTime"
+    type="time"
+    class="field">
+
+  <label>ชื่อเจ้าหน้าที่ผู้บันทึก</label>
+  <input id="treatmentStaff"
+    class="field"
+    placeholder="ชื่อพยาบาล / เจ้าหน้าที่">
+
+  <label>หมายเหตุ</label>
+  <input id="treatmentNote"
+    class="field"
+    placeholder="รายละเอียดเพิ่มเติม">
+
+  <button class="btn"
+    style="width:100%;margin-top:12px"
+    onclick="savePatientTreatment(${p.id})">
+    ＋ บันทึกการรักษา
+  </button>
+
+  <div class="detail-title" style="margin-top:22px">
+    📋 ประวัติยาและการรักษา
+  </div>
+
+  <div id="patientTreatmentHistory">
+    ${renderPatientTreatment(id)}
+  </div>
+
+</div>
 
  </div>
  `;
@@ -524,6 +591,69 @@ function saveTemperature(id){
  openPatient(id);
 
  alert('บันทึกอุณหภูมิเรียบร้อยแล้ว');
+}
+function savePatientTreatment(id){
+
+  const p=patients.find(x=>x.id===id);
+
+  const type=$('treatmentType').value;
+  const name=$('treatmentName').value.trim();
+  const dose=$('treatmentDose').value.trim();
+  const route=$('treatmentRoute').value;
+  const time=$('treatmentTime').value;
+  const staff=$('treatmentStaff').value.trim();
+  const note=$('treatmentNote').value.trim();
+
+  if(!name){
+    alert('กรุณากรอกชื่อยา หรือรายละเอียดการรักษา');
+    return;
+  }
+
+  records.unshift({
+    patient:p,
+    type:type,
+    value:name,
+    dose:dose,
+    route:route,
+    time:time || new Date().toTimeString().slice(0,5),
+    by:staff || 'เจ้าหน้าที่',
+    note:note
+  });
+
+  alert('บันทึกข้อมูลการรักษาเรียบร้อย');
+
+  openPatient(id);
+  renderRecords();
+}
+function renderPatientTreatment(id){
+
+  const list=records.filter(r=>r.patient.id===id);
+
+  if(!list.length){
+    return '<div class="empty">ยังไม่มีประวัติการรักษา</div>';
+  }
+
+  return list.map(r=>`
+
+    <div class="detail-item" style="margin:8px 0">
+
+      <b>💊 ${r.type}</b>
+
+      <p>ชื่อยา / รายละเอียด: ${r.value}</p>
+
+      <p>ขนาดยา: ${r.dose || '-'}</p>
+
+      <p>วิธีให้: ${r.route || '-'}</p>
+
+      <p>เวลา: ${r.time}</p>
+
+      <p>ผู้บันทึก: ${r.by}</p>
+
+      <small>หมายเหตุ: ${r.note || '-'}</small>
+
+    </div>
+
+  `).join('');
 }
 function closeModal(){$('patientModal').classList.remove('show')}
 function fillOptions(){
