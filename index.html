@@ -29,6 +29,109 @@ main{padding:0 14px}.section-head{display:flex;justify-content:space-between;ali
 .alert{display:flex;gap:10px;padding:11px;border-radius:13px;background:#fff6f6;border:1px solid #ffe0e3;margin:8px 0}.alert .aico{font-size:21px}.alert b{font-size:12px}.alert small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
 .modalback{position:fixed;inset:0;background:#0d234c77;z-index:40;display:none;align-items:flex-end;justify-content:center}.modalback.show{display:flex}.modal{background:white;width:min(760px,100%);max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(22px + env(safe-area-inset-bottom))}.modalhead{display:flex;justify-content:space-between;align-items:center}.modalhead h3{margin:0;font-size:18px}.close{border:0;background:#eef3f9;border-radius:50%;width:34px;height:34px;font-size:20px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.formrow{margin:10px 0}.formrow label{display:block;font-size:11px;color:var(--muted);margin-bottom:5px}.formrow.full{grid-column:1/-1}.recordlist{background:#f6f9fd;border-radius:12px;padding:11px;margin-top:8px;font-size:12px}
 .empty{text-align:center;padding:25px;color:var(--muted);font-size:13px}
+ /* PATIENT DETAIL & TEMPERATURE CHART */
+.patient-detail{
+  margin-top:15px;
+}
+
+.detail-card{
+  background:#f3f8ff;
+  border-radius:17px;
+  padding:15px;
+  margin:12px 0;
+}
+
+.detail-title{
+  font-size:16px;
+  font-weight:800;
+  color:#123d78;
+  margin-bottom:12px;
+}
+
+.detail-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+
+.detail-item{
+  background:white;
+  padding:11px;
+  border-radius:12px;
+  font-size:12px;
+}
+
+.detail-item small{
+  display:block;
+  color:#75869d;
+  margin-bottom:5px;
+}
+
+.detail-item b{
+  font-size:14px;
+  color:#123d78;
+}
+
+.temp-summary{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+  margin:12px 0;
+}
+
+.temp-box{
+  background:white;
+  border-radius:13px;
+  padding:12px 5px;
+  text-align:center;
+  box-shadow:0 3px 12px #164b8010;
+}
+
+.temp-box small{
+  display:block;
+  color:#75869d;
+  font-size:10px;
+}
+
+.temp-box strong{
+  display:block;
+  color:#1769d2;
+  font-size:19px;
+  margin-top:5px;
+}
+
+.temp-chart{
+  background:white;
+  border-radius:16px;
+  padding:12px;
+  overflow:hidden;
+}
+
+.temp-chart canvas{
+  width:100%;
+  height:220px;
+  display:block;
+}
+
+.temp-form{
+  background:#f3f8ff;
+  border-radius:15px;
+  padding:14px;
+  margin-top:12px;
+}
+
+.temp-form input{
+  width:100%;
+  padding:12px;
+  border:1px solid #dce7f5;
+  border-radius:10px;
+  margin:7px 0;
+  background:white;
+}
+
+.temp-normal{color:#159b69}
+.temp-warning{color:#ef922e}
+.temp-danger{color:#df4053}
 @media(min-width:600px){.hero{min-height:250px}.hero img{height:250px}.hero-copy{top:35px;left:28px}.hero-copy h1{font-size:34px}.stats{grid-template-columns:repeat(4,1fr)}.stat{display:block}.stat .ico{margin-bottom:8px}.quickgrid{grid-template-columns:repeat(6,1fr)}}
 </style>
 </head>
@@ -165,6 +268,20 @@ for(let i=0;i<150;i++){
  patients.push({id:i+1,hn:'HN'+String(1001+i),name:first[i%first.length]+' '+last[(i*3)%last.length],building:b.id,buildingName:b.name,dept,gender,age,bed:b.id+'-'+String(local+1).padStart(2,'0'),risk,diagnosis:['เฝ้าระวังอาการ','ติดตามหลังการรักษา','รับไว้รักษาในโรงพยาบาล','ประเมินอาการต่อเนื่อง'][i%4]});
 }
 let activeBuilding='ALL',records=[];
+
+// ข้อมูลอุณหภูมิตัวอย่างสำหรับผู้ป่วยแต่ละราย
+const temperatureData={};
+
+patients.forEach(p=>{
+  temperatureData[p.id]=[
+    {time:'06:00',value:36.7},
+    {time:'09:00',value:36.8},
+    {time:'12:00',value:37.0},
+    {time:'15:00',value:37.2},
+    {time:'18:00',value:36.9},
+    {time:'21:00',value:37.1}
+  ];
+});
 const $=id=>document.getElementById(id);
 function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.navitem').forEach(n=>n.classList.toggle('active',n.dataset.page===id));if(id==='patients')renderPatients();window.scrollTo({top:0,behavior:'smooth'});}
 function renderBuildings(){
@@ -178,7 +295,236 @@ function renderPatients(){
  $('patientList').innerHTML=list.map(p=>patientCard(p)).join('')||'<div class="empty">ไม่พบข้อมูลผู้ป่วย</div>';
 }
 function patientCard(p){return `<div class="patient"><div class="patient-main"><div class="patient-title">${p.name} <span class="muted">(${p.hn})</span></div><div class="patient-meta">${p.dept} • ${p.gender} • ${p.age}<br>${p.buildingName}</div></div><div class="patient-right"><div class="bed">เตียง ${p.bed}</div><span class="risk ${p.risk==='สูง'?'high':p.risk==='ปานกลาง'?'mid':''}">${p.risk==='สูง'?'เสี่ยงสูง':p.risk}</span><br><button class="btn light" style="margin-top:6px;padding:6px 9px" onclick="openPatient(${p.id})">ดูข้อมูล</button></div></div>`}
-function openPatient(id){const p=patients.find(x=>x.id===id);$('modalTitle').textContent=p.name+' • '+p.hn;$('modalBody').innerHTML=`<div class="recordlist"><b>ข้อมูลทั่วไป</b><p>อาคาร: ${p.buildingName}<br>แผนก: ${p.dept}<br>เตียง: ${p.bed}<br>เพศ/กลุ่ม: ${p.gender}<br>อายุ: ${p.age}<br>ระดับความเสี่ยง: ${p.risk}<br>อาการ/การวินิจฉัย: ${p.diagnosis}</p></div><div class="section-head"><b>บันทึกการดูแล</b></div><button class="btn" onclick="closeModal();$('recordPatient').value='${p.id}';showPage('records')">＋ เพิ่มบันทึกยา/การรักษา</button><div class="recordlist">บันทึกปรอท • เวลาให้ยา • ยาปฏิชีวนะ • น้ำเกลือ • อาการ สามารถเพิ่มได้ในเมนูบันทึกยาและการรักษา</div>`;$('patientModal').classList.add('show');}
+function openPatient(id){
+
+ const p=patients.find(x=>x.id===id);
+ const temps=temperatureData[id]||[];
+ const values=temps.map(x=>x.value);
+
+ const latest=values.length
+   ? values[values.length-1]
+   : 0;
+
+ const highest=values.length
+   ? Math.max(...values)
+   : 0;
+
+ const lowest=values.length
+   ? Math.min(...values)
+   : 0;
+
+ $('modalTitle').textContent=p.name+' • '+p.hn;
+
+ $('modalBody').innerHTML=`
+
+ <div class="patient-detail">
+
+   <div class="detail-card">
+     <div class="detail-title">👤 ข้อมูลทั่วไป</div>
+
+     <div class="detail-grid">
+       <div class="detail-item">
+         <small>ชื่อผู้ป่วย</small>
+         <b>${p.name}</b>
+       </div>
+
+       <div class="detail-item">
+         <small>หมายเลข HN</small>
+         <b>${p.hn}</b>
+       </div>
+
+       <div class="detail-item">
+         <small>อาคาร</small>
+         <b>${p.buildingName}</b>
+       </div>
+
+       <div class="detail-item">
+         <small>แผนก</small>
+         <b>${p.dept}</b>
+       </div>
+
+       <div class="detail-item">
+         <small>เตียง</small>
+         <b>${p.bed}</b>
+       </div>
+
+       <div class="detail-item">
+         <small>เพศ / อายุ</small>
+         <b>${p.gender} / ${p.age}</b>
+       </div>
+     </div>
+   </div>
+
+   <div class="detail-card">
+     <div class="detail-title">🌡️ กราฟติดตามอุณหภูมิ</div>
+
+     <div class="temp-summary">
+
+       <div class="temp-box">
+         <small>ล่าสุด</small>
+         <strong>${latest.toFixed(1)}°</strong>
+       </div>
+
+       <div class="temp-box">
+         <small>สูงสุด</small>
+         <strong>${highest.toFixed(1)}°</strong>
+       </div>
+
+       <div class="temp-box">
+         <small>ต่ำสุด</small>
+         <strong>${lowest.toFixed(1)}°</strong>
+       </div>
+
+     </div>
+
+     <div class="temp-chart">
+       <canvas id="temperatureChart"></canvas>
+     </div>
+
+     <div class="muted">
+       แสดงประวัติการวัดอุณหภูมิของผู้ป่วยรายนี้
+     </div>
+   </div>
+
+   <div class="temp-form">
+
+     <div class="detail-title">
+       ＋ บันทึกอุณหภูมิใหม่
+     </div>
+
+     <label>ค่าอุณหภูมิ (°C)</label>
+     <input id="newTemp"
+       type="number"
+       step="0.1"
+       placeholder="เช่น 38.2">
+
+     <label>เวลาที่วัด</label>
+     <input id="newTempTime" type="time">
+
+     <button class="btn" style="width:100%"
+       onclick="saveTemperature(${p.id})">
+       บันทึกอุณหภูมิ
+     </button>
+
+   </div>
+
+   <div class="detail-card">
+     <div class="detail-title">📋 ข้อมูลการรักษา</div>
+     <p>การวินิจฉัย: ${p.diagnosis}</p>
+     <p>ระดับความเสี่ยง:
+       <b>${p.risk}</b>
+     </p>
+
+     <button class="btn"
+       onclick="closeModal();$('recordPatient').value='${p.id}';showPage('records')">
+       ＋ เพิ่มบันทึกยาและการรักษา
+     </button>
+   </div>
+
+ </div>
+ `;
+
+ $('patientModal').classList.add('show');
+
+ $('newTempTime').value=new Date().toTimeString().slice(0,5);
+
+ setTimeout(()=>drawTemperatureChart(p.id),100);
+}
+function drawTemperatureChart(id){
+
+ const canvas=$('temperatureChart');
+ if(!canvas)return;
+
+ const ctx=canvas.getContext('2d');
+ const data=temperatureData[id]||[];
+
+ const w=canvas.clientWidth;
+ const h=220;
+
+ canvas.width=w*devicePixelRatio;
+ canvas.height=h*devicePixelRatio;
+
+ ctx.scale(devicePixelRatio,devicePixelRatio);
+
+ const left=35,right=10,top=15,bottom=35;
+ const min=35,max=41;
+
+ const x=i=>left+i*(w-left-right)/Math.max(data.length-1,1);
+ const y=v=>top+(max-v)*(h-top-bottom)/(max-min);
+
+ ctx.clearRect(0,0,w,h);
+
+ // เส้นอ้างอิง
+ for(let t=35;t<=41;t++){
+
+   ctx.beginPath();
+   ctx.strokeStyle='#e8eef6';
+   ctx.moveTo(left,y(t));
+   ctx.lineTo(w-right,y(t));
+   ctx.stroke();
+
+   ctx.fillStyle='#7b8ca3';
+   ctx.font='10px sans-serif';
+   ctx.fillText(t+'°',2,y(t)+3);
+ }
+
+ // เส้นกราฟ
+ if(data.length){
+
+   ctx.beginPath();
+
+   data.forEach((d,i)=>{
+     if(i===0)ctx.moveTo(x(i),y(d.value));
+     else ctx.lineTo(x(i),y(d.value));
+   });
+
+   ctx.strokeStyle='#1769d2';
+   ctx.lineWidth=3;
+   ctx.stroke();
+
+   data.forEach((d,i)=>{
+
+     ctx.beginPath();
+     ctx.arc(x(i),y(d.value),4,0,Math.PI*2);
+
+     ctx.fillStyle='#1769d2';
+     ctx.fill();
+
+     ctx.fillStyle='#123d78';
+     ctx.font='10px sans-serif';
+     ctx.textAlign='center';
+
+     ctx.fillText(
+       d.value.toFixed(1),
+       x(i),
+       y(d.value)-10
+     );
+
+     ctx.fillStyle='#75869d';
+     ctx.fillText(d.time,x(i),h-10);
+   });
+ }
+}
+function saveTemperature(id){
+
+ const input=$('newTemp');
+ const time=$('newTempTime');
+
+ const value=parseFloat(input.value);
+
+ if(!Number.isFinite(value)||value<30||value>45){
+   alert('กรุณากรอกอุณหภูมิให้ถูกต้อง');
+   return;
+ }
+ temperatureData[id].push({
+   time:time.value||new Date().toTimeString().slice(0,5),
+   value:value
+ });
+
+ openPatient(id);
+
+ alert('บันทึกอุณหภูมิเรียบร้อยแล้ว');
+}
 function closeModal(){$('patientModal').classList.remove('show')}
 function fillOptions(){
  const deptSet=[...new Set(patients.map(p=>p.dept))];$('deptFilter').innerHTML='<option value="">ทุกแผนก</option>'+deptSet.map(x=>`<option>${x}</option>`).join('');
